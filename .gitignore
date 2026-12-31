@@ -1,1 +1,24 @@
+# --- Agent/Plan-Space (intern, gehört nicht ins öffentliche Repo) ---
 .superpowers
+.opencode/
+.claude/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Editor/OS ---
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
