@@ -1,0 +1,13 @@
+{
+  "domain": "radioactivity_odl_de",
+  "name": "Radioactivity ODL DE",
+  "codeowners": ["@Tiro1999"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Tiro1999/HA_Radioactivity",
+  "integration_type": "entity",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Tiro1999/HA_Radioactivity/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
