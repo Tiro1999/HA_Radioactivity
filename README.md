@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/custom_components/radioactivity_odl_de/brand/icon@2x.png" align="right" width="128" alt="Radioactivity ODL DE icon">
+
 # Radioactivity ODL DE
 
 Home Assistant integration that brings live radiation monitoring data for
