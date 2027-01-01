@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radioactivity ODL DE",
+        "description": "Select which German radiation measuring stations to import from the BfS ODL-Info service.",
+        "data": {
+          "filter_mode": "Station selection",
+          "filter_value": "Filter value"
+        },
+        "data_description": {
+          "filter_mode": "All stations creates about 1700 dose rate sensors. Use a postal code prefix (e.g. \"2\") or a station name to keep the number of entities manageable.",
+          "filter_value": "Postal code prefix (e.g. \"20095\") or a station name substring. Leave empty when \"All stations\" is selected."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Radioactivity ODL DE setup is allowed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Dose rate"
+      },
+      "last_measurement_time": {
+        "name": "Last measurement time"
+      },
+      "site_status": {
+        "name": "Site status"
+      }
+    }
+  }
+}

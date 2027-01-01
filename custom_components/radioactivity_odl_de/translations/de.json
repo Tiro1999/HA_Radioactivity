@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Radioaktivität ODL DE",
+        "description": "Wählen Sie, welche deutschen Messstellen des BfS ODL-Info-Dienstes importiert werden.",
+        "data": {
+          "filter_mode": "Messstellenauswahl",
+          "filter_value": "Filterwert"
+        },
+        "data_description": {
+          "filter_mode": "„Alle Messstellen“ erzeugt rund 1700 Dosisleistungssensoren. Nutzen Sie eine PLZ-Präfix (z. B. „2“) oder einen Stationsnamen, um die Anzahl der Entitäten gering zu halten.",
+          "filter_value": "PLZ-Präfix (z. B. „20095“) oder eine Teilzeichenkette des Stationsnamens. Leer lassen, wenn „Alle Messstellen“ gewählt ist."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Nur ein Radioactivity-ODL-DE-Setup ist zulässig."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "dose_rate": {
+        "name": "Dosisleistung"
+      },
+      "last_measurement_time": {
+        "name": "Letzter Messzeitpunkt"
+      },
+      "site_status": {
+        "name": "Stellenstatus"
+      }
+    }
+  }
+}

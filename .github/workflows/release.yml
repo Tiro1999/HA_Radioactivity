@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip integration
+        run: |
+          cd custom_components
+          zip -r "../${{ github.ref_name }}.zip" radioactivity_odl_de
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ github.ref_name }}.zip
+          generate_release_notes: true

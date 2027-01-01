@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ha-radioactivity-odl-de"
+version = "1.0.0"
+description = "Home Assistant integration for German radiation measurement data from the BfS ODL-Info service"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8",
+    "pytest-homeassistant-custom-component>=0.13",
+    "pytest-cov",
+    "pytest-asyncio",
+    "aioresponses",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
