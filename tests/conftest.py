@@ -3,68 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import sys
 from typing import Any
 
-import aiodns
 import pytest
 import pytest_socket
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.radioactivity_odl_de.const import DOMAIN
+from custom_components.radioactivity_odl_de.const import API_BASE_URL, DOMAIN
 
-
-# Windows workaround: Home Assistant's aiohttp client session constructs an
-# ``aiohttp.resolver.AsyncResolver`` (which instantiates ``aiodns.DNSResolver``
-# backed by pycares).  aiodns refuses to run on a ProactorEventLoop on Windows,
-# and pycares spawns a daemon thread for channel destruction that survives the
-# test and trips phcc's lingering-thread check.  All HTTP traffic in these tests
-# is mocked with aioresponses, so DNS resolution never actually happens; stub the
-# resolver to avoid both problems deterministically.
-class _StubDNSResolver:
-    """DNS resolver stub: never resolves anything, never opens sockets."""
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        pass
-
-    async def getaddrinfo(self, *args: Any, **kwargs: Any) -> Any:
-        raise OSError("DNS resolution is disabled in tests (all HTTP is mocked)")
-
-    async def query(self, *args: Any, **kwargs: Any) -> Any:
-        raise OSError("DNS resolution is disabled in tests (all HTTP is mocked)")
-
-    def close(self) -> None:
-        pass
-
-
-aiodns.DNSResolver = _StubDNSResolver  # type: ignore[misc,assignment]
-
-
-# Windows workaround: pytest-homeassistant-custom-component's per-test
-# ``pytest_runtest_setup`` hook calls ``pytest_socket.disable_socket()``, which
-# replaces ``socket.socket`` with a guard that blocks every socket creation
-# except AF_UNIX.  AF_UNIX does not exist on Windows, so asyncio's Proactor
-# event loop cannot create its self-pipe via ``socket.socketpair()``
-# (implemented as an AF_INET loopback connection on Windows) and every test
-# would error with ``SocketBlockedError`` during fixture setup.
-#
-# Neutralize the guard: all HTTP traffic in these tests is mocked with
-# aioresponses, so no real network access can happen anyway.
-pytest_socket.disable_socket = lambda *args, **kwargs: None
-
-# Windows workaround: Home Assistant's aiohttp client session installs an
-# aiodns resolver, and aiodns refuses to run on a ProactorEventLoop
-# ("aiodns needs a SelectorEventLoop on Windows").  phcc installs a
-# HassEventLoopPolicy (a DefaultEventLoopPolicy, i.e. Proactor-based on
-# Windows) globally and then no-ops asyncio.set_event_loop_policy, so the
-# policy cannot be swapped.  Instead, patch the loop factory on the already
-# installed policy instance so every test loop is a SelectorEventLoop.
 if sys.platform == "win32":
-    _policy = asyncio.get_event_loop_policy()
-    _policy._loop_factory = asyncio.SelectorEventLoop
+    # asyncio needs a loopback socket for its self-pipe on Windows, which the
+    # socket guard of the test plugin blocks; aiodns needs a SelectorEventLoop.
+    pytest_socket.disable_socket = lambda *args, **kwargs: None
+    asyncio.get_event_loop_policy()._loop_factory = asyncio.SelectorEventLoop
 
-# --- Fixed fixture payload (deterministic; never taken from the live API) ---
-
+# Fixed values, but the same field names and types as the live API.
 FIXED_FEATURES: list[dict[str, Any]] = [
     {
         "type": "Feature",
@@ -75,16 +31,18 @@ FIXED_FEATURES: list[dict[str, Any]] = [
             "plz": "26434",
             "name": "Schwei (Stadland)",
             "site_status": 1,
-            "site_status_text": "in operation",
-            "kid": "10004",
-            "height_above_sea": 2.0,
+            "site_status_text": "in Betrieb",
+            "kid": 4,
+            "height_above_sea": 2,
             "start_measure": "2026-12-31T09:00:00Z",
             "end_measure": "2026-12-31T10:00:00Z",
             "value": 0.087,
+            "value_cosmic": 0.042,
+            "value_terrestrial": 0.045,
             "unit": "µSv/h",
             "validated": 1,
-            "nuclide": None,
-            "duration": 3600.0,
+            "nuclide": "Gamma-ODL-Brutto",
+            "duration": "1h",
         },
     },
     {
@@ -96,16 +54,18 @@ FIXED_FEATURES: list[dict[str, Any]] = [
             "plz": "01067",
             "name": "Dresden",
             "site_status": 2,
-            "site_status_text": "defect",
-            "kid": "10001",
-            "height_above_sea": 110.0,
+            "site_status_text": "Defekt",
+            "kid": 1,
+            "height_above_sea": 110,
             "start_measure": None,
             "end_measure": None,
             "value": None,
+            "value_cosmic": None,
+            "value_terrestrial": None,
             "unit": "µSv/h",
             "validated": 2,
-            "nuclide": None,
-            "duration": None,
+            "nuclide": "Gamma-ODL-Brutto",
+            "duration": "1h",
         },
     },
     {
@@ -116,46 +76,42 @@ FIXED_FEATURES: list[dict[str, Any]] = [
             "kenn": "091620001",
             "plz": "80331",
             "name": "München",
-            "site_status": 1,
-            "site_status_text": "in operation",
-            "kid": "10002",
-            "height_above_sea": 520.0,
+            "site_status": 3,
+            "site_status_text": "Testbetrieb",
+            "kid": 2,
+            "height_above_sea": 520,
             "start_measure": "2026-12-31T09:00:00Z",
             "end_measure": "2026-12-31T10:00:00Z",
             "value": 0.101,
+            "value_cosmic": 0.046,
+            "value_terrestrial": 0.055,
             "unit": "µSv/h",
             "validated": 1,
-            "nuclide": None,
-            "duration": 3600.0,
+            "nuclide": "Gamma-ODL-Brutto",
+            "duration": "1h",
         },
     },
 ]
 
-FIXED_PAYLOAD: dict[str, Any] = {
-    "type": "FeatureCollection",
-    "features": FIXED_FEATURES,
-}
-
 
 @pytest.fixture
 def fixed_payload() -> dict[str, Any]:
-    """Return the fixed fixture payload (deep copy to protect the fixture)."""
-    import copy
-
-    return copy.deepcopy(FIXED_PAYLOAD)
+    """Return a private copy of the fixed API payload."""
+    return {"type": "FeatureCollection", "features": copy.deepcopy(FIXED_FEATURES)}
 
 
 @pytest.fixture
-def mock_config_entry():
+def mock_api(
+    aioclient_mock: AiohttpClientMocker, fixed_payload: dict[str, Any]
+) -> AiohttpClientMocker:
+    """Answer every ODL-Info request with the fixed payload."""
+    aioclient_mock.get(API_BASE_URL, json=fixed_payload)
+    return aioclient_mock
+
+
+@pytest.fixture
+def mock_config_entry() -> MockConfigEntry:
     """Create a config entry that selects all stations."""
     return MockConfigEntry(
-        domain=DOMAIN,
-        data={"filter_mode": "all", "filter_value": ""},
-        unique_id=DOMAIN,
+        domain=DOMAIN, data={"filter_mode": "all", "filter_value": ""}
     )
-
-
-@pytest.fixture(autouse=True)
-def _auto_enable_custom_integrations(enable_custom_integrations):
-    """Enable loading of custom_components in every test."""
-    yield

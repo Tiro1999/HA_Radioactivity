@@ -5,23 +5,33 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers import selector
 
+from .api import OdlInfoApiClient, OdlInfoApiError
 from .const import (
     CONF_FILTER_MODE,
     CONF_FILTER_VALUE,
     DOMAIN,
     FILTER_MODE_ALL,
-    FILTER_MODE_NAME,
-    FILTER_MODE_PLZ_PREFIX,
+    FILTER_MODES,
 )
+from .coordinator import apply_filter
 
-FILTER_MODE_OPTIONS = [
-    {"value": FILTER_MODE_ALL, "label": "All stations in Germany"},
-    {"value": FILTER_MODE_PLZ_PREFIX, "label": "Stations by postal code prefix"},
-    {"value": FILTER_MODE_NAME, "label": "Stations by name"},
-]
+USER_SCHEMA = vol.Schema(
+    {
+        vol.Required(
+            CONF_FILTER_MODE, default=FILTER_MODE_ALL
+        ): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=FILTER_MODES,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+                translation_key=CONF_FILTER_MODE,
+            )
+        ),
+        vol.Optional(CONF_FILTER_VALUE): selector.TextSelector(),
+    }
+)
 
 
 class RadioactivityOdlDeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -33,31 +43,34 @@ class RadioactivityOdlDeConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Handle the initial setup step."""
-        # Only one config entry: the API layer is fetched as a whole and
-        # filtered client-side, so multiple entries would duplicate traffic.
-        await self.async_set_unique_id(DOMAIN)
-        self._abort_if_unique_id_configured()
+        errors: dict[str, str] = {}
 
         if user_input is not None:
             mode = user_input[CONF_FILTER_MODE]
-            return self.async_create_entry(
-                title="Radioactivity ODL DE",
-                data={
-                    CONF_FILTER_MODE: mode,
-                    CONF_FILTER_VALUE: str(user_input.get(CONF_FILTER_VALUE) or ""),
-                },
-            )
+            value = user_input.get(CONF_FILTER_VALUE, "").strip()
+            errors = await self._async_validate_filter(mode, value)
+            if not errors:
+                return self.async_create_entry(
+                    title="Radioactivity ODL DE",
+                    data={CONF_FILTER_MODE: mode, CONF_FILTER_VALUE: value},
+                )
 
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_FILTER_MODE, default=FILTER_MODE_ALL): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=FILTER_MODE_OPTIONS,
-                        mode=selector.SelectSelectorMode.DROPDOWN,
-                    )
-                ),
-                vol.Optional(CONF_FILTER_VALUE): selector.TextSelector(),
-            }
+        return self.async_show_form(
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
+            errors=errors,
         )
 
-        return self.async_show_form(step_id="user", data_schema=schema)
+    async def _async_validate_filter(self, mode: str, value: str) -> dict[str, str]:
+        """Return form errors unless the filter selects at least one station."""
+        if mode != FILTER_MODE_ALL and not value:
+            return {CONF_FILTER_VALUE: "filter_value_required"}
+        try:
+            measurements = await OdlInfoApiClient(
+                self.hass
+            ).async_get_latest_measurements()
+        except OdlInfoApiError:
+            return {"base": "cannot_connect"}
+        if not apply_filter(measurements, mode, value):
+            return {CONF_FILTER_VALUE: "no_stations_found"}
+        return {}

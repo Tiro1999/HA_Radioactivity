@@ -2,20 +2,22 @@
   "config": {
     "step": {
       "user": {
-        "title": "Radioaktivität ODL DE",
-        "description": "Wählen Sie, welche deutschen Messstellen des BfS ODL-Info-Dienstes importiert werden.",
+        "title": "Radioactivity ODL DE",
+        "description": "Wählen Sie, welche deutschen Messstellen des BfS-Dienstes ODL-Info importiert werden.",
         "data": {
           "filter_mode": "Messstellenauswahl",
           "filter_value": "Filterwert"
         },
         "data_description": {
-          "filter_mode": "„Alle Messstellen“ erzeugt rund 1700 Dosisleistungssensoren. Nutzen Sie eine PLZ-Präfix (z. B. „2“) oder einen Stationsnamen, um die Anzahl der Entitäten gering zu halten.",
-          "filter_value": "PLZ-Präfix (z. B. „20095“) oder eine Teilzeichenkette des Stationsnamens. Leer lassen, wenn „Alle Messstellen“ gewählt ist."
+          "filter_mode": "Die Auswahl aller Messstellen erzeugt rund 1.700 Geräte. Nutzen Sie ein PLZ-Präfix oder einen Stationsnamen, um die Anzahl der Entitäten gering zu halten.",
+          "filter_value": "PLZ-Präfix (z. B. „20“) oder Teil des Stationsnamens (z. B. „Hamburg“). Leer lassen, wenn alle Messstellen gewählt sind."
         }
       }
     },
-    "abort": {
-      "single_instance_allowed": "Nur ein Radioactivity-ODL-DE-Setup ist zulässig."
+    "error": {
+      "cannot_connect": "Der Dienst ODL-Info des BfS ist nicht erreichbar. Bitte versuchen Sie es später erneut.",
+      "filter_value_required": "Geben Sie ein PLZ-Präfix oder einen Stationsnamen ein.",
+      "no_stations_found": "Keine Messstelle passt zu diesem Filter."
     }
   },
   "entity": {
@@ -27,7 +29,21 @@
         "name": "Letzter Messzeitpunkt"
       },
       "site_status": {
-        "name": "Stellenstatus"
+        "name": "Stationsstatus",
+        "state": {
+          "in_operation": "In Betrieb",
+          "defect": "Defekt",
+          "test_operation": "Testbetrieb"
+        }
+      }
+    }
+  },
+  "selector": {
+    "filter_mode": {
+      "options": {
+        "all": "Alle Messstellen in Deutschland",
+        "plz_prefix": "Messstellen nach PLZ-Präfix",
+        "name_search": "Messstellen nach Name"
       }
     }
   }

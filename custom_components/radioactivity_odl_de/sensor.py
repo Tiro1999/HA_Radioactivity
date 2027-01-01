@@ -12,14 +12,16 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import Measurement
-from .const import UNIT_DOSERATE
-from .coordinator import RadioactivityDataUpdateCoordinator
+from .const import SITE_STATUS_STATES, UNIT_DOSERATE
+from .coordinator import (
+    RadioactivityConfigEntry,
+    RadioactivityDataUpdateCoordinator,
+)
 from .entity import RadioactivityEntity
 
 
@@ -35,12 +37,13 @@ def _dose_rate(measurement: Measurement) -> float | None:
 
 
 def _last_measurement_time(measurement: Measurement) -> datetime | None:
-    """Return the measurement end time as a native datetime (required for TIMESTAMP device class)."""
     return measurement.end_measure
 
 
 def _site_status(measurement: Measurement) -> str | None:
-    return measurement.site_status_text
+    if measurement.site_status is None:
+        return None
+    return SITE_STATUS_STATES.get(measurement.site_status)
 
 
 SENSOR_DESCRIPTIONS: tuple[OdlSensorEntityDescription, ...] = (
@@ -49,7 +52,7 @@ SENSOR_DESCRIPTIONS: tuple[OdlSensorEntityDescription, ...] = (
         translation_key="dose_rate",
         native_unit_of_measurement=UNIT_DOSERATE,
         state_class=SensorStateClass.MEASUREMENT,
-        suggested_display_precision=2,
+        suggested_display_precision=3,
         icon="mdi:radioactive",
         value_fn=_dose_rate,
     ),
@@ -63,6 +66,8 @@ SENSOR_DESCRIPTIONS: tuple[OdlSensorEntityDescription, ...] = (
     OdlSensorEntityDescription(
         key="site_status",
         translation_key="site_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(SITE_STATUS_STATES.values()),
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:alert-circle-check-outline",
         value_fn=_site_status,
@@ -79,9 +84,7 @@ def _create_entities(
     for station_id in station_ids:
         measurement = coordinator.data[station_id]
         for description in SENSOR_DESCRIPTIONS:
-            entities.append(
-                OdlStationSensor(coordinator, measurement, description)
-            )
+            entities.append(OdlStationSensor(coordinator, measurement, description))
     return entities
 
 
@@ -111,11 +114,11 @@ class OdlStationSensor(RadioactivityEntity, SensorEntity):
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: RadioactivityConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors from a config entry."""
-    coordinator: RadioactivityDataUpdateCoordinator = entry.runtime_data
+    coordinator = entry.runtime_data
     known_stations: set[str] = set()
 
     @callback

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import Measurement
-from .const import DATA_SOURCE_NAME, DATA_SOURCE_URL, DOMAIN, UNIT_DOSERATE
+from .const import DATA_SOURCE_NAME, DATA_SOURCE_URL, DOMAIN
 from .coordinator import RadioactivityDataUpdateCoordinator
 
 
@@ -14,9 +14,7 @@ class RadioactivityEntity(CoordinatorEntity[RadioactivityDataUpdateCoordinator])
     """Base class for all Radioactivity ODL DE entities."""
 
     _attr_has_entity_name = True
-    _attr_attribution = (
-        f"Data: {DATA_SOURCE_NAME} (dl-de-by-2.0) – {DATA_SOURCE_URL}"
-    )
+    _attr_attribution = f"Data: {DATA_SOURCE_NAME} (dl-de-by-2.0) – {DATA_SOURCE_URL}"
 
     def __init__(
         self,
@@ -32,6 +30,7 @@ class RadioactivityEntity(CoordinatorEntity[RadioactivityDataUpdateCoordinator])
             name=measurement.name or measurement.station_id,
             manufacturer=DATA_SOURCE_NAME,
             configuration_url=DATA_SOURCE_URL,
+            entry_type=DeviceEntryType.SERVICE,
         )
 
     @property

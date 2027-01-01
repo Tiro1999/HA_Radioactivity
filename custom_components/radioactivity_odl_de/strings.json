@@ -9,13 +9,15 @@
           "filter_value": "Filter value"
         },
         "data_description": {
-          "filter_mode": "All stations creates about 1700 dose rate sensors. Use a postal code prefix (e.g. \"2\") or a station name to keep the number of entities manageable.",
-          "filter_value": "Postal code prefix (e.g. \"20095\") or a station name substring. Leave empty when \"All stations\" is selected."
+          "filter_mode": "Selecting all stations creates about 1,700 devices. Use a postal code prefix or a station name to keep the number of entities manageable.",
+          "filter_value": "Postal code prefix (e.g. \"20\") or part of a station name (e.g. \"Hamburg\"). Leave empty when all stations are selected."
         }
       }
     },
-    "abort": {
-      "single_instance_allowed": "Only one Radioactivity ODL DE setup is allowed."
+    "error": {
+      "cannot_connect": "The ODL-Info service of the BfS cannot be reached. Please try again later.",
+      "filter_value_required": "Enter a postal code prefix or a station name.",
+      "no_stations_found": "No measuring station matches this filter."
     }
   },
   "entity": {
@@ -27,7 +29,21 @@
         "name": "Last measurement time"
       },
       "site_status": {
-        "name": "Site status"
+        "name": "Site status",
+        "state": {
+          "in_operation": "In operation",
+          "defect": "Defect",
+          "test_operation": "Test operation"
+        }
+      }
+    }
+  },
+  "selector": {
+    "filter_mode": {
+      "options": {
+        "all": "All stations in Germany",
+        "plz_prefix": "Stations by postal code prefix",
+        "name_search": "Stations by name"
       }
     }
   }

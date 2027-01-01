@@ -19,8 +19,9 @@ from .api import (
     filter_by_postal_code,
 )
 from .const import (
+    CONF_FILTER_MODE,
+    CONF_FILTER_VALUE,
     DOMAIN,
-    FILTER_MODE_ALL,
     FILTER_MODE_NAME,
     FILTER_MODE_PLZ_PREFIX,
     SCAN_INTERVAL,
@@ -50,21 +51,21 @@ class RadioactivityDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Measure
     def __init__(
         self,
         hass: HomeAssistant,
+        entry: RadioactivityConfigEntry,
         client: OdlInfoApiClient,
-        filter_mode: str,
-        filter_value: str,
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=SCAN_INTERVAL,
             always_update=True,
         )
         self._client = client
-        self._filter_mode = filter_mode
-        self._filter_value = filter_value
+        self._filter_mode: str = entry.data[CONF_FILTER_MODE]
+        self._filter_value: str = entry.data[CONF_FILTER_VALUE]
 
     async def _async_update_data(self) -> dict[str, Measurement]:
         """Fetch all measurements and filter them for this config entry."""

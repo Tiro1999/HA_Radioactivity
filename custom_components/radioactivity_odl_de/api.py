@@ -1,7 +1,7 @@
 """Client for the BfS ODL-Info open data interface.
 
 Data source: Bundesamt für Strahlenschutz (BfS), ODL-Info
-(https://ods.bfs.de/ODL/ODL-Info.htm), published under the
+(https://odlinfo.bfs.de), published under the
 Datenlizenz Deutschland – Namensnennung 2.0 (dl-de-by-2.0).
 """
 
@@ -31,14 +31,12 @@ class Measurement:
     postal_code: str
     name: str
     site_status: int | None
-    site_status_text: str | None
     height_above_sea: float | None
     start_measure: datetime | None
     end_measure: datetime | None
     value: float | None
     unit: str | None
     validated: int | None
-    duration: float | None
     longitude: float | None
     latitude: float | None
 
@@ -59,7 +57,7 @@ def _parse_float(value: Any) -> float | None:
         return None
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -69,7 +67,7 @@ def _parse_int(value: Any) -> int | None:
         return None
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -95,16 +93,12 @@ def parse_feature(feature: dict[str, Any]) -> Measurement | None:
         postal_code=str(props.get("plz") or ""),
         name=str(props.get("name") or ""),
         site_status=_parse_int(props.get("site_status")),
-        site_status_text=props.get("site_status_text") if isinstance(
-            props.get("site_status_text"), str
-        ) else None,
         height_above_sea=_parse_float(props.get("height_above_sea")),
         start_measure=_parse_datetime(props.get("start_measure")),
         end_measure=_parse_datetime(props.get("end_measure")),
         value=_parse_float(props.get("value")),
         unit=props.get("unit") if isinstance(props.get("unit"), str) else None,
         validated=_parse_int(props.get("validated")),
-        duration=_parse_float(props.get("duration")),
         longitude=longitude,
         latitude=latitude,
     )
@@ -179,8 +173,10 @@ class OdlInfoApiClient:
                         f"ODL-Info API returned HTTP {response.status}: {text[:200]}"
                     )
                 payload = await response.json(content_type=None)
-        except aiohttp.ClientError as err:
-            raise OdlInfoApiError(f"Error connecting to ODL-Info API: {err}") from err
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise OdlInfoApiError(f"Error connecting to ODL-Info API: {err!r}") from err
+        except ValueError as err:  # e.g. a WFS error report (XML) with HTTP 200
+            raise OdlInfoApiError("ODL-Info API returned invalid JSON") from err
 
         if not isinstance(payload, dict):
             raise OdlInfoApiError("Unexpected response format from ODL-Info API")

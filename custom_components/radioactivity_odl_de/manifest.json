@@ -5,9 +5,10 @@
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/Tiro1999/HA_Radioactivity",
-  "integration_type": "entity",
+  "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Tiro1999/HA_Radioactivity/issues",
   "requirements": [],
+  "single_config_entry": true,
   "version": "1.0.0"
 }
