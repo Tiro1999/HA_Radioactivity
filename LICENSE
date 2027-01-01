@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Note on the measurement data (not part of this license):
-
-This integration retrieves ambient dose rate data from the German Federal
-Office for Radiation Protection (Bundesamt für Strahlenschutz, BfS) via the
-public ODL-Info interface (https://odlinfo.bfs.de). The measurement data
-itself is NOT licensed under the MIT License above. It is made available by
-the BfS under the Data License Germany - Attribution - version 2.0
-(dl-de-by-2.0, https://www.govdata.de/dl-de/by-2-0). Use of the data
-requires attribution of the BfS as the data source and compliance with the
-license terms published by the BfS. The data is provided without warranty;
-the authoritative source is ODL-Info of the BfS.

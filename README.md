@@ -16,7 +16,8 @@ file editing required.
   https://odlinfo.bfs.de
 - **License of the data:** Data License Germany — Attribution — version 2.0
   (dl-de/by-2.0), https://www.govdata.de/dl-de/by-2-0
-- **License of this code:** MIT (see [LICENSE](LICENSE))
+- **License of this code:** MIT (see [LICENSE](LICENSE)). It does not cover the
+  measurement data.
 
 **Disclaimer:** The data is provided without warranty ("ohne Gewähr").
 The authoritative source is ODL-Info of the BfS
@@ -25,11 +26,14 @@ consult the BfS directly.
 
 ## Installation
 
+Requires Home Assistant 2026.11 or newer.
+
 ### HACS (recommended)
 
-1. In Home Assistant, open **HACS → Integrations**.
-2. Click **Explore & Download Repositories**, search for
-   **Radioactivity ODL DE**, and install it.
+1. In HACS, open the menu (⋮) → **Custom repositories** and add
+   `https://github.com/Tiro1999/HA_Radioactivity` with the type **Integration**.
+   This step is not needed once the integration is part of the HACS default store.
+2. Search for **Radioactivity ODL DE** and download it.
 3. Restart Home Assistant.
 4. Add the integration via **Settings → Devices & Services → Add
    Integration → "Radioactivity ODL DE"**.
@@ -37,7 +41,8 @@ consult the BfS directly.
 ### Manual
 
 Copy `custom_components/radioactivity_odl_de` into your Home Assistant
-`config/custom_components/` directory and restart Home Assistant.
+`config/custom_components/` directory, restart Home Assistant and add the
+integration as in step 4 above.
 
 ## Configuration
 
@@ -50,13 +55,16 @@ three station filters:
 | Postal code      | Keeps stations whose postal code (PLZ) starts with the given prefix. |
 | Name search      | Keeps stations whose name contains the given search term.            |
 
+The setup checks that the filter matches at least one station. To change the
+filter later, remove the integration and add it again.
+
 Each station provides the following entities:
 
 | Entity                    | Description                                        |
 | ------------------------- | ---------------------------------------------------- |
 | Dose rate                 | Ambient dose rate in µSv/h (measurement).           |
-| Measurement timestamp      | Time of the last measurement (disabled by default). |
-| Site status               | Operational status of the station (diagnostic).      |
+| Last measurement time     | Time of the last measurement (disabled by default). |
+| Site status               | In operation, defect or test operation (diagnostic). |
 
 ## Polling interval
 
@@ -82,6 +90,19 @@ See [CHANGELOG.md](CHANGELOG.md) for the release history.
 - Options flow to change filters after setup.
 - Optional 24 h timeseries history layer.
 - Cosmic/terrestrial dose rate split.
+
+## Development
+
+The tests need Python 3.14:
+
+```
+pip install --group test --group lint
+pytest
+ruff check . && ruff format --check .
+```
+
+To publish a release, set the version in `manifest.json`, add it to
+`CHANGELOG.md` and start the **Release** workflow on `main`.
 
 ## Support
 
