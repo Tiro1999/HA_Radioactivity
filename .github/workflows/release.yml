@@ -1,9 +1,10 @@
 name: Release
 
-# Started by hand on main. The version comes from manifest.json, and the release
-# is only created after all validation jobs have passed.
+# Started by pushing a version tag such as v1.0.0. After all validation jobs
+# have passed, it creates a draft release that is reviewed and published by hand.
 on:
-  workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -12,22 +13,39 @@ jobs:
   validate:
     uses: ./.github/workflows/validate.yml
 
-  release:
-    name: Create GitHub release
+  draft:
+    name: Create draft release
     needs: validate
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Create release
+      - name: Collect release notes
+        run: |
+          version="$(jq -r .version custom_components/radioactivity_odl_de/manifest.json)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in manifest.json"
+            exit 1
+          fi
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            /^## \[/ { found = 0 }
+            found
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error file=CHANGELOG.md::No entry for version $version"
+            exit 1
+          fi
+          {
+            echo "### Requirements"
+            echo
+            echo "Home Assistant $(jq -r .homeassistant hacs.json) or newer"
+          } >> notes.md
+      - name: Create draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="$(jq -r .version custom_components/radioactivity_odl_de/manifest.json)"
-          grep -qF "## [$version]" CHANGELOG.md || {
-            echo "::error file=CHANGELOG.md::No entry for version $version"
-            exit 1
-          }
-          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Radioactivity ODL DE ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md --generate-notes
