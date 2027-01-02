@@ -112,6 +112,4 @@ def mock_api(
 @pytest.fixture
 def mock_config_entry() -> MockConfigEntry:
     """Create a config entry that selects all stations."""
-    return MockConfigEntry(
-        domain=DOMAIN, data={"filter_mode": "all", "filter_value": ""}
-    )
+    return MockConfigEntry(domain=DOMAIN, data={"station_ids": None})

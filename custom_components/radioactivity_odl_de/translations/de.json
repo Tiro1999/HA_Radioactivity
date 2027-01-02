@@ -3,21 +3,75 @@
     "step": {
       "user": {
         "title": "Radioactivity ODL DE",
-        "description": "Wählen Sie, welche deutschen Messstellen des BfS-Dienstes ODL-Info importiert werden.",
+        "description": "Wie möchten Sie die Messstellen des BfS suchen?",
+        "menu_options": {
+          "radius": "Messstellen im Umkreis",
+          "name": "Nach Name",
+          "postal_code": "Nach Postleitzahl",
+          "all": "Alle Messstellen in Deutschland"
+        }
+      },
+      "radius": {
+        "title": "Messstellen im Umkreis",
+        "description": "Wählen Sie einen Ort und wie weit die Messstellen entfernt sein dürfen. Die nächste Seite zeigt die gefundenen Messstellen.",
         "data": {
-          "filter_mode": "Messstellenauswahl",
-          "filter_value": "Filterwert"
+          "location": "Ort",
+          "radius": "Umkreis"
         },
         "data_description": {
-          "filter_mode": "Die Auswahl aller Messstellen erzeugt rund 1.700 Geräte. Nutzen Sie ein PLZ-Präfix oder einen Stationsnamen, um die Anzahl der Entitäten gering zu halten.",
-          "filter_value": "PLZ-Präfix (z. B. „20“) oder Teil des Stationsnamens (z. B. „Hamburg“). Leer lassen, wenn alle Messstellen gewählt sind."
+          "location": "Ausgangspunkt ist Ihr Zuhause. Sie können auch nach einem Ort oder einer Adresse suchen."
         }
+      },
+      "radius_preview": {
+        "title": "Messstellen auswählen",
+        "description": "Gefundene Messstellen: {count}, die nächstgelegenen zuerst. Entfernen Sie den Haken bei Messstellen, die Sie nicht brauchen.",
+        "data": {
+          "radius": "Umkreis",
+          "stations": "Messstellen"
+        },
+        "data_description": {
+          "radius": "Umkreis ändern und bestätigen, um die Liste zu aktualisieren."
+        }
+      },
+      "name": {
+        "title": "Messstellen nach Name",
+        "description": "Tippen Sie einen Ort oder eine Postleitzahl ein, um zu suchen. Ihre nächstgelegenen Messstellen stehen oben in der Liste.",
+        "data": {
+          "stations": "Messstellen"
+        },
+        "data_description": {
+          "stations": "Sie können mehrere Messstellen auswählen. Die Entfernung gilt ab Ihrem Zuhause."
+        }
+      },
+      "postal_code": {
+        "title": "Messstellen nach Postleitzahl",
+        "data": {
+          "postal_code": "Postleitzahl"
+        },
+        "data_description": {
+          "postal_code": "Die ganze Postleitzahl oder nur die ersten Ziffern, z. B. „20“. Ohne genauen Treffer erhalten Sie Messstellen mit ähnlicher Postleitzahl."
+        }
+      },
+      "postal_code_preview": {
+        "title": "Messstellen auswählen",
+        "description": "Ihre Eingabe: {postal_code}. Messstellen, deren Postleitzahl mit {prefix} beginnt: {count}, die nächstgelegenen zu Ihrem Zuhause zuerst. Entfernen Sie den Haken bei Messstellen, die Sie nicht brauchen.",
+        "data": {
+          "stations": "Messstellen"
+        }
+      },
+      "all": {
+        "title": "Alle Messstellen in Deutschland",
+        "description": "Es werden {count} Geräte angelegt, eines je Messstelle. Neue Messstellen des BfS kommen später automatisch dazu."
       }
     },
     "error": {
-      "cannot_connect": "Der Dienst ODL-Info des BfS ist nicht erreichbar. Bitte versuchen Sie es später erneut.",
-      "filter_value_required": "Geben Sie ein PLZ-Präfix oder einen Stationsnamen ein.",
-      "no_stations_found": "Keine Messstelle passt zu diesem Filter."
+      "no_stations_in_radius": "Keine Messstelle in diesem Umkreis. Die nächstgelegene ist {nearest}.",
+      "no_station_selected": "Wählen Sie mindestens eine Messstelle aus.",
+      "invalid_postal_code": "Geben Sie eine Postleitzahl mit ein bis fünf Ziffern ein.",
+      "no_stations_found": "Keine Messstelle zu dieser Postleitzahl gefunden."
+    },
+    "abort": {
+      "cannot_connect": "Der Dienst ODL-Info des BfS ist nicht erreichbar. Bitte versuchen Sie es später erneut."
     }
   },
   "entity": {
@@ -35,15 +89,6 @@
           "defect": "Defekt",
           "test_operation": "Testbetrieb"
         }
-      }
-    }
-  },
-  "selector": {
-    "filter_mode": {
-      "options": {
-        "all": "Alle Messstellen in Deutschland",
-        "plz_prefix": "Messstellen nach PLZ-Präfix",
-        "name_search": "Messstellen nach Name"
       }
     }
   }

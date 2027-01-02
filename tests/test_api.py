@@ -1,4 +1,4 @@
-"""Tests for the API client, parsing and filtering."""
+"""Tests for the API client and parsing."""
 
 from __future__ import annotations
 
@@ -12,8 +12,6 @@ from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from custom_components.radioactivity_odl_de.api import (
     OdlInfoApiClient,
     OdlInfoApiError,
-    filter_by_name,
-    filter_by_postal_code,
     parse_measurements,
 )
 from custom_components.radioactivity_odl_de.const import API_BASE_URL
@@ -42,32 +40,6 @@ def test_parse_measurements_missing_value(fixed_payload) -> None:
 
     assert dresden.value is None
     assert dresden.end_measure is None
-
-
-@pytest.mark.parametrize(
-    ("prefix", "expected"),
-    [
-        ("0", {"DEZ0001"}),
-        ("264", {"DEZ3505"}),
-        ("", {"DEZ3505", "DEZ0001", "DEZ9999"}),
-    ],
-)
-def test_filter_by_postal_code(fixed_payload, prefix: str, expected: set[str]) -> None:
-    measurements = parse_measurements(fixed_payload)
-    assert set(filter_by_postal_code(measurements, prefix)) == expected
-
-
-@pytest.mark.parametrize(
-    ("query", "expected"),
-    [
-        ("münchen", {"DEZ9999"}),
-        ("sCHWei", {"DEZ3505"}),
-        ("there-is-no-such-station", set()),
-    ],
-)
-def test_filter_by_name(fixed_payload, query: str, expected: set[str]) -> None:
-    measurements = parse_measurements(fixed_payload)
-    assert set(filter_by_name(measurements, query)) == expected
 
 
 def test_parse_payload_without_features() -> None:

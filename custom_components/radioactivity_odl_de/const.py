@@ -15,19 +15,18 @@ REQUEST_TIMEOUT_SECONDS: int = 30
 # Data is published hourly; polling more often provides no new information.
 SCAN_INTERVAL: timedelta = timedelta(minutes=60)
 
-# --- Config entry data keys ---
-CONF_FILTER_MODE: str = "filter_mode"
-CONF_FILTER_VALUE: str = "filter_value"
+# --- Config entry data ---
+# Ids of the selected stations; None selects all stations.
+CONF_STATION_IDS: str = "station_ids"
 
-# --- Filter modes ---
-FILTER_MODE_ALL: str = "all"
-FILTER_MODE_PLZ_PREFIX: str = "plz_prefix"
-FILTER_MODE_NAME: str = "name_search"
-FILTER_MODES: list[str] = [
-    FILTER_MODE_NAME,
-    FILTER_MODE_PLZ_PREFIX,
-    FILTER_MODE_ALL,
-]
+# --- Config flow fields ---
+CONF_POSTAL_CODE: str = "postal_code"
+CONF_STATIONS: str = "stations"
+
+MIN_RADIUS_KM: int = 10
+MAX_RADIUS_KM: int = 250
+RADIUS_STEP_KM: int = 5
+DEFAULT_RADIUS_KM: int = 25
 
 # --- BfS site status codes mapped to translated sensor states ---
 SITE_STATUS_STATES: dict[int, str] = {

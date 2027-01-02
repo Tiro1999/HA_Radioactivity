@@ -116,34 +116,6 @@ def parse_measurements(payload: dict[str, Any]) -> dict[str, Measurement]:
     return measurements
 
 
-def filter_by_postal_code(
-    measurements: dict[str, Measurement], prefix: str
-) -> dict[str, Measurement]:
-    """Keep measurements whose postal code starts with the given prefix."""
-    prefix = prefix.strip()
-    if not prefix:
-        return measurements
-    return {
-        station_id: measurement
-        for station_id, measurement in measurements.items()
-        if measurement.postal_code.startswith(prefix)
-    }
-
-
-def filter_by_name(
-    measurements: dict[str, Measurement], query: str
-) -> dict[str, Measurement]:
-    """Keep measurements whose station name contains the query (case-insensitive)."""
-    query = query.strip().casefold()
-    if not query:
-        return measurements
-    return {
-        station_id: measurement
-        for station_id, measurement in measurements.items()
-        if query in measurement.name.casefold()
-    }
-
-
 class OdlInfoApiClient:
     """Fetches the latest dose rate values from the BfS ODL-Info interface."""
 

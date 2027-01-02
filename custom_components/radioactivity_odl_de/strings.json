@@ -3,21 +3,75 @@
     "step": {
       "user": {
         "title": "Radioactivity ODL DE",
-        "description": "Select which German radiation measuring stations to import from the BfS ODL-Info service.",
+        "description": "How do you want to find the radiation measuring stations of the BfS?",
+        "menu_options": {
+          "radius": "Nearby stations",
+          "name": "By name",
+          "postal_code": "By postal code",
+          "all": "All stations in Germany"
+        }
+      },
+      "radius": {
+        "title": "Nearby stations",
+        "description": "Choose a location and how far away the stations may be. The next page shows the stations found.",
         "data": {
-          "filter_mode": "Station selection",
-          "filter_value": "Filter value"
+          "location": "Location",
+          "radius": "Radius"
         },
         "data_description": {
-          "filter_mode": "Selecting all stations creates about 1,700 devices. Use a postal code prefix or a station name to keep the number of entities manageable.",
-          "filter_value": "Postal code prefix (e.g. \"20\") or part of a station name (e.g. \"Hamburg\"). Leave empty when all stations are selected."
+          "location": "Starts at your home. You can also search for a town or an address."
         }
+      },
+      "radius_preview": {
+        "title": "Select stations",
+        "description": "Stations found: {count}, nearest first. Uncheck the stations you do not need.",
+        "data": {
+          "radius": "[%key:component::radioactivity_odl_de::config::step::radius::data::radius%]",
+          "stations": "[%key:component::radioactivity_odl_de::config::step::name::data::stations%]"
+        },
+        "data_description": {
+          "radius": "Change the radius and submit to update the list."
+        }
+      },
+      "name": {
+        "title": "Stations by name",
+        "description": "Type a town or a postal code to search. Your nearest stations are at the top of the list.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "You can select several stations. The distance is measured from your home."
+        }
+      },
+      "postal_code": {
+        "title": "Stations by postal code",
+        "data": {
+          "postal_code": "Postal code"
+        },
+        "data_description": {
+          "postal_code": "The whole postal code or only its first digits, e.g. \"20\". Without an exact match you get stations with a similar postal code."
+        }
+      },
+      "postal_code_preview": {
+        "title": "Select stations",
+        "description": "You entered {postal_code}. Stations whose postal code starts with {prefix}: {count}, nearest to your home first. Uncheck the stations you do not need.",
+        "data": {
+          "stations": "[%key:component::radioactivity_odl_de::config::step::name::data::stations%]"
+        }
+      },
+      "all": {
+        "title": "All stations in Germany",
+        "description": "This creates {count} devices, one for each station. Stations that the BfS adds later appear automatically."
       }
     },
     "error": {
-      "cannot_connect": "The ODL-Info service of the BfS cannot be reached. Please try again later.",
-      "filter_value_required": "Enter a postal code prefix or a station name.",
-      "no_stations_found": "No measuring station matches this filter."
+      "no_stations_in_radius": "No station within this radius. The nearest one is {nearest}.",
+      "no_station_selected": "Select at least one station.",
+      "invalid_postal_code": "Enter a postal code with one to five digits.",
+      "no_stations_found": "No station found for this postal code."
+    },
+    "abort": {
+      "cannot_connect": "The ODL-Info service of the BfS cannot be reached. Please try again later."
     }
   },
   "entity": {
@@ -35,15 +89,6 @@
           "defect": "Defect",
           "test_operation": "Test operation"
         }
-      }
-    }
-  },
-  "selector": {
-    "filter_mode": {
-      "options": {
-        "all": "All stations in Germany",
-        "plz_prefix": "Stations by postal code prefix",
-        "name_search": "Stations by name"
       }
     }
   }

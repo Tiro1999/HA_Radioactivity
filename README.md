@@ -21,7 +21,7 @@ Strahlenschutz, BfS). It covers the ambient dose rate (Ortsdosisleistung, ODL)
 monitoring network with roughly 1,700 stations. The yellow badge shows how many
 stations the service currently reports.
 
-- Pick stations by name or postal code, or import all of them
+- Find stations nearby, by name or by postal code, or import all of them
 - Dose rate in µSv/h and the status of each station
 - Setup in the user interface, without an account, API key or YAML
 
@@ -97,20 +97,24 @@ Ctrl+F5.
 
 ### 3. Choose your stations
 
-<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/add-integration-step1.png" width="420" alt="Setup dialog with station selection and filter value">
+First choose how you want to search:
 
-| Station selection (*Messstellenauswahl*) | Filter value (*Filterwert*) | Result |
+| Search | What you do | Result |
 | --- | --- | --- |
-| By name (*nach Name*), default | `Hamburg` | Stations with "Hamburg" in their name |
-| By postal code prefix (*nach PLZ-Präfix*) | `58` | Stations whose postal code starts with 58 |
-| All stations (*Alle Messstellen*) | leave empty | Every station, roughly 1,700 devices |
+| Nearby stations (*Messstellen im Umkreis*) | Choose a location on the map and a radius of 10 to 250 km | Preview with the distance of each station |
+| By name (*Nach Name*) | Type a town or postal code and pick one or more stations, your nearest ones are at the top | The stations you picked |
+| By postal code (*Nach Postleitzahl*) | Enter a postal code or its first digits, e.g. `51` | Preview of the stations that match |
+| All stations (*Alle Messstellen in Deutschland*) | Confirm | Every station, roughly 1,700 devices |
+
+In the preview you uncheck the stations you do not need. If you change the
+radius there and submit, the list is updated.
 
 > [!TIP]
-> No station in your town? Switch to the postal code prefix and enter the first
-> two digits. A complete postal code often finds nothing.
+> Many postal codes have no station of their own. The search then shortens the
+> postal code until it finds stations, e.g. `50667` → Cologne
 
-The setup checks that the filter matches at least one station. To change the
-filter later, remove the integration and add it again.
+Your selection is fixed: stations the BfS adds later only appear if you import
+all stations. To change the selection, remove the integration and add it again.
 
 ### 4. Done
 
@@ -169,9 +173,7 @@ consult the BfS directly.
 
 ## Roadmap (v2.0)
 
-- Radius filter: select nearby stations via your Home Assistant home zone
-  or manual coordinates (client-side Haversine distance).
-- Options flow to change filters after setup.
+- Change the selected stations after setup.
 - Optional 24 h timeseries history layer.
 - Cosmic/terrestrial dose rate split.
 

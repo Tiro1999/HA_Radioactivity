@@ -105,12 +105,11 @@ async def test_last_measurement_time_is_disabled_by_default(
     assert hass.states.get(entity_id) is None
 
 
-async def test_filter_limits_entities(
+async def test_only_selected_stations_get_entities(
     hass: HomeAssistant, mock_api: AiohttpClientMocker
 ) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={"filter_mode": "plz_prefix", "filter_value": "8"}
-    )
+    # DEZ0000 is selected, but no longer part of the data.
+    entry = MockConfigEntry(domain=DOMAIN, data={"station_ids": ["DEZ9999", "DEZ0000"]})
     await _setup(hass, entry)
 
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
