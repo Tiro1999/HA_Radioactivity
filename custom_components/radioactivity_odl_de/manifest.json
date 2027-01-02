@@ -1,6 +1,7 @@
 {
   "domain": "radioactivity_odl_de",
   "name": "Radioactivity ODL DE",
+  "categories": ["weather_alerts"],
   "codeowners": ["@Tiro1999"],
   "config_flow": true,
   "dependencies": [],

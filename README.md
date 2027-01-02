@@ -104,7 +104,8 @@ ruff check . && ruff format --check .
 ```
 
 To publish a release, set the version in `manifest.json`, add it to
-`CHANGELOG.md` and start the **Release** workflow on `main`.
+`CHANGELOG.md` and push the matching tag (e.g. `v1.0.0`). The **Release**
+workflow then creates a draft release to review and publish on GitHub.
 
 ## Support
 
