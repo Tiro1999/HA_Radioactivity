@@ -10,12 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Initial release of the `radioactivity_odl_de` integration.
 - Config flow with station selection:
-  - all stations (~1700),
+  - filter by station name (search term, default),
   - filter by postal code (PLZ) prefix,
-  - filter by station name (search term),
+  - all stations (~1700),
   - the filter is checked against the live station list.
 - Per station: dose rate sensor (µSv/h), last measurement time
   (disabled by default), site status (diagnostic).
-- Automatic polling every 60 minutes (matches the hourly data update of
-  the BfS ODL-Info service).
+- Automatic polling every 60 minutes (matches the one-hour values of the
+  BfS ODL-Info service).
 - German and English translations.

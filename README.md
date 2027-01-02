@@ -1,16 +1,157 @@
-<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/custom_components/radioactivity_odl_de/brand/icon@2x.png" align="right" width="128" alt="Radioactivity ODL DE icon">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/custom_components/radioactivity_odl_de/brand/icon@2x.png" width="128" alt="Radioactivity ODL DE icon">
+</p>
 
-# Radioactivity ODL DE
+<h1 align="center">Radioactivity ODL DE</h1>
 
-Home Assistant integration that brings live radiation monitoring data for
-**Germany** into Home Assistant, based on the official
-[ODL-Info service](https://odlinfo.bfs.de) of the German Federal Office for
-Radiation Protection (Bundesamt für Strahlenschutz, BfS).
+<p align="center">
+  Live radiation monitoring data for <b>Germany</b> in Home Assistant
+</p>
 
-The integration covers the German ambient dose rate monitoring network
-(Ortsdosisleistung, ODL) with roughly 1,700 measurement stations. During
-setup you select which stations you want as entities — no configuration
-file editing required.
+<p align="center">
+  <a href="https://odlinfo.bfs.de"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwww.imis.bfs.de%2Fogc%2Fopendata%2Fows%3Fservice%3DWFS%26version%3D1.0.0%26request%3DGetFeature%26typeName%3Dopendata%3Aodlinfo_odl_1h_latest%26outputFormat%3Dapplication%2Fjson%26maxFeatures%3D1&amp;query=%24.totalFeatures&amp;label=BfS%20stations&amp;color=yellow" alt="Number of BfS stations"></a>
+  <a href="https://github.com/Tiro1999/HA_Radioactivity/releases/latest"><img src="https://img.shields.io/github/v/release/Tiro1999/HA_Radioactivity" alt="Latest release"></a>
+  <a href="https://github.com/Tiro1999/HA_Radioactivity/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Tiro1999/HA_Radioactivity/validate.yml?branch=main&amp;label=Validate" alt="Validate workflow status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Tiro1999/HA_Radioactivity" alt="License"></a>
+</p>
+
+This integration reads the official [ODL-Info service](https://odlinfo.bfs.de)
+of the German Federal Office for Radiation Protection (Bundesamt für
+Strahlenschutz, BfS). It covers the ambient dose rate (Ortsdosisleistung, ODL)
+monitoring network with roughly 1,700 stations. The yellow badge shows how many
+stations the service currently reports.
+
+- Pick stations by name or postal code, or import all of them
+- Dose rate in µSv/h and the status of each station
+- Setup in the user interface, without an account, API key or YAML
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/Integration-servicesite-overview.png" width="800" alt="Station page with a dose rate of 0.113 µSv/h and the status In operation">
+</p>
+
+**Contents:** [Installation](#installation) ·
+[Setup](#setup) ·
+[Entities](#entities) ·
+[Updates](#updates--versioning) ·
+[Data source](#data-source--attribution) ·
+[Support](#support)
+
+## Installation
+
+Requires Home Assistant 2026.11 or newer. Choose one of the two ways, then
+continue with the [setup](#setup).
+
+### Marketplace (HACS)
+
+1. Open **Settings → Marketplace** and select **Add from link** in the
+   upper-right corner. Home Assistant needs a connected GitHub account for
+   repositories that are not in the catalog.
+2. Enter `https://github.com/Tiro1999/HA_Radioactivity` and select **Add**.
+3. Open **Radioactivity ODL DE** and download it.
+4. Restart Home Assistant.
+
+### Manual
+
+1. Download the source code (zip) of the
+   [latest release](https://github.com/Tiro1999/HA_Radioactivity/releases/latest) and unpack it.
+2. Open the `config` folder of Home Assistant, for example with the
+   **Samba share** app at `\\<IP address>\config`.
+3. Copy the folder `custom_components/radioactivity_odl_de` into
+   `config/custom_components`. Create `custom_components` if it does not exist.
+   The result must look like this:
+
+   ```
+   config/
+   └── custom_components/
+       └── radioactivity_odl_de/
+           ├── __init__.py
+           ├── manifest.json
+           └── …
+   ```
+
+4. Restart Home Assistant.
+
+## Setup
+
+The integration does not appear under "Discovered", you add it yourself. The
+screenshots show the German user interface, the German labels are in brackets.
+
+[![Add integration to My Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=radioactivity_odl_de)
+
+The button takes you directly to step 3. To get there by hand, start with step 1.
+
+### 1. Add an integration
+
+Open **Settings → Devices & services** and select **Add integration**
+(*Integration hinzufügen*) in the lower-right corner.
+
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/add-integration_config-integrations-dashboard.png" width="230" alt="Add integration button">
+
+### 2. Find Radioactivity ODL DE
+
+Search for `Radioactivity` and select **Radioactivity ODL DE**. If it is not in
+the list, check that Home Assistant was restarted and reload the page with
+Ctrl+F5.
+
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/find-the-integration.png" width="700" alt="Search results with Radioactivity ODL DE">
+
+### 3. Choose your stations
+
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/add-integration-step1.png" width="420" alt="Setup dialog with station selection and filter value">
+
+| Station selection (*Messstellenauswahl*) | Filter value (*Filterwert*) | Result |
+| --- | --- | --- |
+| By name (*nach Name*), default | `Hamburg` | Stations with "Hamburg" in their name |
+| By postal code prefix (*nach PLZ-Präfix*) | `58` | Stations whose postal code starts with 58 |
+| All stations (*Alle Messstellen*) | leave empty | Every station, roughly 1,700 devices |
+
+> [!TIP]
+> No station in your town? Switch to the postal code prefix and enter the first
+> two digits. A complete postal code often finds nothing.
+
+The setup checks that the filter matches at least one station. To change the
+filter later, remove the integration and add it again.
+
+### 4. Done
+
+The integration now shows the number of imported stations. The screenshots show
+the result for all stations.
+
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/Integration-entities-sum.png" width="325" alt="Integration card with 1678 services">
+
+Select it to see the list of stations, and select a station to see its values.
+
+<img src="https://raw.githubusercontent.com/Tiro1999/HA_Radioactivity/main/documentation/res/Integration-Overview.png" width="700" alt="List of imported stations">
+
+## Entities
+
+Each station provides the following entities:
+
+| Entity | Description |
+| --- | --- |
+| Dose rate (*Dosisleistung*) | Ambient dose rate in µSv/h |
+| Site status (*Stationsstatus*) | In operation, defect or test operation (diagnostic) |
+| Last measurement time (*Letzter Messzeitpunkt*) | Time of the last measurement (disabled by default) |
+
+## Polling interval
+
+The integration polls the BfS ODL-Info service **every 60 minutes**. This is a
+deliberate choice: the service provides one-hour values, so there is at most one
+new value per station and hour. Polling more often would mainly put unnecessary
+load on the public service, whose interface description states neither an update
+interval nor a rate limit. A new value can therefore reach Home Assistant up to
+an hour after the BfS has published it.
+
+## Updates & versioning
+
+Releases follow [Semantic Versioning](https://semver.org/), see
+[CHANGELOG.md](CHANGELOG.md) for the release history.
+
+- **Marketplace (HACS):** offers each new GitHub release as an update.
+- **Manual:** replace the folder `radioactivity_odl_de` with the one from the
+  new release.
+
+Restart Home Assistant after the update to load the new code.
 
 ## Data source & attribution
 
@@ -25,65 +166,6 @@ file editing required.
 The authoritative source is ODL-Info of the BfS
 (https://odlinfo.bfs.de). For official or safety-relevant use, always
 consult the BfS directly.
-
-## Installation
-
-Requires Home Assistant 2026.11 or newer.
-
-### HACS (recommended)
-
-1. In HACS, open the menu (⋮) → **Custom repositories** and add
-   `https://github.com/Tiro1999/HA_Radioactivity` with the type **Integration**.
-   This step is not needed once the integration is part of the HACS default store.
-2. Search for **Radioactivity ODL DE** and download it.
-3. Restart Home Assistant.
-4. Add the integration via **Settings → Devices & Services → Add
-   Integration → "Radioactivity ODL DE"**.
-
-### Manual
-
-Copy `custom_components/radioactivity_odl_de` into your Home Assistant
-`config/custom_components/` directory, restart Home Assistant and add the
-integration as in step 4 above.
-
-## Configuration
-
-The integration uses a single config entry. During setup you choose one of
-three station filters:
-
-| Filter mode      | Description                                                        |
-| ---------------- | -------------------------------------------------------------------- |
-| All stations     | Creates entities for every station in the network (~1,700).          |
-| Postal code      | Keeps stations whose postal code (PLZ) starts with the given prefix. |
-| Name search      | Keeps stations whose name contains the given search term.            |
-
-The setup checks that the filter matches at least one station. To change the
-filter later, remove the integration and add it again.
-
-Each station provides the following entities:
-
-| Entity                    | Description                                        |
-| ------------------------- | ---------------------------------------------------- |
-| Dose rate                 | Ambient dose rate in µSv/h (measurement).           |
-| Last measurement time     | Time of the last measurement (disabled by default). |
-| Site status               | In operation, defect or test operation (diagnostic). |
-
-## Polling interval
-
-The integration polls the BfS ODL-Info service **every 60 minutes**. This is
-a deliberate choice: the underlying dataset is updated hourly, and there is
-no contractual rate-limit guarantee for the public interface. Polling more
-frequently than the data updates would not provide fresher values and would
-put unnecessary load on the public service.
-
-## Updates & versioning
-
-Releases follow [Semantic Versioning](https://semver.org/). The version
-shown in HACS comes from the latest GitHub release tag. When a new release
-is published, HACS offers the update like any other integration; after the
-update, restart Home Assistant to load the new code.
-
-See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ## Roadmap (v2.0)
 
@@ -105,7 +187,8 @@ ruff check . && ruff format --check .
 
 To publish a release, set the version in `manifest.json`, add it to
 `CHANGELOG.md` and push the matching tag (e.g. `v1.0.0`). The **Release**
-workflow then creates a draft release to review and publish on GitHub.
+workflow then creates a draft release to review and publish on GitHub. Its notes
+include the number of stations the BfS reports at that time.
 
 ## Support
 

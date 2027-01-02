@@ -42,6 +42,21 @@ jobs:
             echo
             echo "Home Assistant $(jq -r .homeassistant hacs.json) or newer"
           } >> notes.md
+      - name: Add number of stations
+        env:
+          STATIONS_URL: "https://www.imis.bfs.de/ogc/opendata/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=opendata:odlinfo_odl_1h_latest&outputFormat=application/json&maxFeatures=1"
+        run: |
+          stations="$(curl -fsS --retry 3 --max-time 60 "$STATIONS_URL" | jq -r .totalFeatures || true)"
+          if [[ "$stations" =~ ^[0-9]+$ ]]; then
+            {
+              echo
+              echo "### Measuring stations"
+              echo
+              echo "$stations stations reported by the BfS on $(date -u +%F)"
+            } >> notes.md
+          else
+            echo "::warning::Number of stations not available, release notes created without it"
+          fi
       - name: Create draft
         env:
           GH_TOKEN: ${{ github.token }}
