@@ -43,12 +43,7 @@ continue with the [setup](#setup).
 
 ### Marketplace (HACS)
 
-1. Open **Settings → Marketplace** and select **Add from link** in the
-   upper-right corner. Home Assistant needs a connected GitHub account for
-   repositories that are not in the catalog.
-2. Enter `https://github.com/Tiro1999/HA_Radioactivity` and select **Add**.
-3. Open **Radioactivity ODL DE** and download it.
-4. Restart Home Assistant.
+Coming soon - see PR Status here: https://github.com/hacs/default/pull/17984
 
 ### Manual
 
