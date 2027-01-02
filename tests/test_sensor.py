@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, State
@@ -123,6 +125,31 @@ async def test_api_failure_is_retried(
     aioclient_mock.get(API_BASE_URL, status=500)
     await _setup(hass, mock_config_entry)
     assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_station_missing_from_data_is_unavailable(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_api: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    fixed_payload: dict[str, Any],
+) -> None:
+    await _setup(hass, mock_config_entry)
+
+    fixed_payload["features"] = [
+        feature
+        for feature in fixed_payload["features"]
+        if feature["properties"]["id"] != "DEZ3505"
+    ]
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API_BASE_URL, json=fixed_payload)
+    await mock_config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _state(hass, "DEZ3505_dose_rate").state == "unavailable"
+    assert _state(hass, "DEZ3505_site_status").state == "unavailable"
+    # A listed station without a value stays available.
+    assert _state(hass, "DEZ0001_dose_rate").state == "unknown"
 
 
 async def test_unload(

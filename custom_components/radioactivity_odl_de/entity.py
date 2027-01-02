@@ -34,6 +34,11 @@ class RadioactivityEntity(CoordinatorEntity[RadioactivityDataUpdateCoordinator])
         )
 
     @property
+    def available(self) -> bool:
+        """Return False while the station is missing from the data."""
+        return super().available and self.measurement is not None
+
+    @property
     def measurement(self) -> Measurement | None:
         """Return the current measurement for this station, if available."""
         if self.coordinator.data is None:
