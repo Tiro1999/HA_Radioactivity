@@ -24,9 +24,9 @@ FILTER_MODE_ALL: str = "all"
 FILTER_MODE_PLZ_PREFIX: str = "plz_prefix"
 FILTER_MODE_NAME: str = "name_search"
 FILTER_MODES: list[str] = [
-    FILTER_MODE_ALL,
-    FILTER_MODE_PLZ_PREFIX,
     FILTER_MODE_NAME,
+    FILTER_MODE_PLZ_PREFIX,
+    FILTER_MODE_ALL,
 ]
 
 # --- BfS site status codes mapped to translated sensor states ---

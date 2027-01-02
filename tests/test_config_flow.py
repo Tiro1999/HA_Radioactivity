@@ -46,6 +46,11 @@ async def test_listed_in_add_integration_dialog(hass: HomeAssistant) -> None:
             {"filter_mode": "name_search", "filter_value": "dresden"},
             {"filter_mode": "name_search", "filter_value": "dresden"},
         ),
+        pytest.param(
+            {"filter_value": "dresden"},
+            {"filter_mode": "name_search", "filter_value": "dresden"},
+            id="searches_by_name_by_default",
+        ),
     ],
 )
 async def test_creates_entry(

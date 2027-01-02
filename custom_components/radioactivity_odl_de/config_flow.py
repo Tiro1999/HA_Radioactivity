@@ -14,6 +14,7 @@ from .const import (
     CONF_FILTER_VALUE,
     DOMAIN,
     FILTER_MODE_ALL,
+    FILTER_MODE_NAME,
     FILTER_MODES,
 )
 from .coordinator import apply_filter
@@ -21,7 +22,7 @@ from .coordinator import apply_filter
 USER_SCHEMA = vol.Schema(
     {
         vol.Required(
-            CONF_FILTER_MODE, default=FILTER_MODE_ALL
+            CONF_FILTER_MODE, default=FILTER_MODE_NAME
         ): selector.SelectSelector(
             selector.SelectSelectorConfig(
                 options=FILTER_MODES,
